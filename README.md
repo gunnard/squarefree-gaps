@@ -1,0 +1,68 @@
+# squarefree-gaps
+
+A modern, reproducible computational research platform for discovering the first
+occurrence of increasingly long consecutive runs of non-square-free integers —
+reviving and extending the Square-Free Gaps project begun in 1999.
+
+**Qgap(L)** is the smallest integer N such that N through N+L−1 are all
+non-square-free, while N−1 and N+L are both square-free.
+
+## Background
+
+The original project, developed by Louis Marmet with contributions from David
+Bernier, Zach McGregor-Dorsey, Joe Wetherell, Erick Wong, Gunnard Engebreth, and
+others, established the first 18 values of the sequence
+([OEIS A051681](https://oeis.org/A051681)) through distributed sieving from
+1999–2005:
+
+> 4, 8, 48, 242, 844, 22020, 217070, 1092747, 8870024, 262315467, 221167422,
+> 47255689915, 82462576220, 1043460553364, 79180770078548, 3215226335143218,
+> 23742453640900972, 125781000834058568
+
+The search verified that no gap longer than 18 exists below N = 125 870 000 000 000 000,
+and E. Wong's CRT constructions proved a 19-gap exists at
+31 310 794 237 768 728 712. The next open target is **Qgap(19)**.
+
+- Primary reference: [Marmet, arXiv:1210.3829](https://arxiv.org/abs/1210.3829)
+- Original implementation (reference only, GPL-3.0):
+  [sikefield3/double-square](https://github.com/sikefield3/double-square)
+
+## Methodology
+
+This project follows a correctness-first discipline:
+
+1. **Oracle** — a straightforward Python implementation with exact semantics is
+   the correctness authority for small and medium ranges.
+2. **Engine** — an optimized C++20 implementation of Marmet's sieve and its
+   optimizations, cross-validated against the oracle before any optimization.
+3. **Verification independence** — gap boundaries beyond naive trial-division
+   range are proven by independent factorization (Pollard Rho / ECM).
+4. **No unverified claims** — every result is labelled PROVEN, REPRODUCED, or
+   EXPLORATORY, and AI tooling is never the authority for numerical results.
+   All mathematical results come from deterministic executable code.
+
+Every optimization must have a mathematical justification, a correctness test,
+and a benchmark against the previous implementation.
+
+## Layout
+
+```
+docs/           research analysis, reality check, algorithm spec, plans
+oracle/         Python reference implementation (correctness oracle)
+engine/         C++20 optimized engine
+tests/          cross-validation and property tests
+results/        machine-readable experiment outputs
+RESEARCH_LOG.md chronological log of discoveries, failures, decisions
+```
+
+## License
+
+MIT — this is a clean-room implementation from the published algorithm
+specification; the GPL-3.0 `double-square` repository is used as an
+assessment reference only.
+
+## Attribution
+
+The mathematical foundation is entirely Louis Marmet's, with key algorithmic
+contributions by Joseph Wetherell (Improvements III–VI) and search
+contributions from the original team named in the paper's acknowledgements.
