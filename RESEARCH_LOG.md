@@ -1,5 +1,21 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — Qgap(15) reproduction started (checkpointed)
+
+Qgap(15) = 79,180,770,078,548 is the next known value. Running it as a
+checkpointed campaign slice rather than one 25-hour verifier call:
+
+```
+scripts/campaign.py --start 2 --end 79180770078573 --min-length 15 \
+  --segment 1000000000000 --engine 5 \
+  --state results/repro15_state.json --out results/repro15_gaps.jsonl
+```
+
+- expected ~17 h at ~1.3e9 n/s; `--status` shows progress, kill/resume is safe
+- live state/gaps are gitignored (`results/*_state.json`, `results/*_gaps.jsonl`)
+- the first 15-gap should be Qgap(15); any longer run before it would be a
+  record anomaly and will be in the gaps JSONL
+
 ## 2026-12-03 — Qgap(14) reproduced
 
 `tests/verify_known_table.py --through 14` → **PASS 14/14 in 2091.2 s**
