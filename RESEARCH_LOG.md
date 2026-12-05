@@ -1,5 +1,29 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — Campaign started; segment-size scaling measured
+
+**First real campaign checkpoint (engine 5, min_length 19):** the first run
+(accidentally [1.2587e17, 1.2589e17], 2e13) completed 36 segments / 3.6e11
+numbers in 5m28s at **~1.1e9 n/s**, 0 gaps, then was stopped so the range
+could be corrected. That rate is above the 1e15 benchmark because Lmin=19
+skips more aggressively.
+
+**Scaling finding (operational):** every engine invocation rebuilds the prime
+sieve to sqrt(end) and the sorted prime-square queue. At 1.25e17 that is
+~19M entries and ~9 s of setup per segment, so 1e10 segments are
+setup-dominated (≈9 s setup for ≈9 s scan). Campaign default segment raised
+from 1e9 to **1e12**; README notes 1e11–1e12 amortizes it. The proper fix
+for a months-long run is a persistent engine across segments (the current
+harness shells out per segment); the checkpointing is still correct.
+
+**Restarted** [1.2587e17, 1.25871e17] (1e12) with 1e11 segments, engine 5,
+checkpointed state (gitignored). This is the first slice of the
+(1.2587e17, 1e18] re-verification interval; 0 gaps expected in 1e12.
+
+**CRT track:** Wong's 31,310,794,237,768,728,712 re-verified by factoring
+N-1, N+19 and all 19 interior positions. A 15-minute structured DFS run is in
+flight; the 1-minute smoke (138k nodes) found no improvement.
+
 ## 2026-12-03 — Engine 5 (SoA + 32-bit prime index): +5.5%, first win over v1
 
 **Layout:** the sorted queue is split into `nsqf_` (u64) and a parallel

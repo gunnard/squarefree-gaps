@@ -124,8 +124,10 @@ def main() -> int:
     ap.add_argument("--start", type=int, help="first number to scan (inclusive)")
     ap.add_argument("--end", type=int, help="last number to scan (inclusive)")
     ap.add_argument("--min-length", type=int, default=19, help="report runs of at least this length")
-    ap.add_argument("--segment", type=int, default=1_000_000_000,
-                    help="numbers per segment (default 1e9)")
+    ap.add_argument("--segment", type=int, default=1_000_000_000_000,
+                    help="numbers per segment (default 1e12; each engine "
+                         "invocation rebuilds the sieve/sort, so small segments "
+                         "are dominated by setup at high N)")
     ap.add_argument("--overlap", type=int, default=None,
                     help="left overlap for boundary runs (default max(min_length+1, 2e6))")
     ap.add_argument("--engine", type=int, default=1,

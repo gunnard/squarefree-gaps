@@ -5,6 +5,8 @@ build/
 *.o
 engine/build/
 results/*.tmp
+results/campaign_state.json
+results/campaign_gaps.jsonl
 .checkpoints/
 venv/
 reference/
