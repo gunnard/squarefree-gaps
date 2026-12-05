@@ -1,5 +1,33 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-02 — Milestone 0/1: reference cloned, oracle built
+
+**Oracle (Python) created and validated:**
+- `oracle/sqf.py` — square-free classification by prime-square trial division
+  (naive by design = algorithmic independence from the engine's sieve)
+- `oracle/qgap.py` — exact Qgap scan + separate at-least scan (A045882 semantics)
+- `oracle/np2min.py` — independent NP2min recomputation via the closed form
+  `1 + #{squarefree < n}`; matches OEIS A107079 for L=1..24, including
+  **NP2min[18] = NP2min[19] = 13** (needed for the Qgap(19) campaign)
+- `tests/test_oracle.py` — 8 tests, all passing:
+  - classification spot checks, n=1 semantics, invalid input, 1e12-scale boundary
+  - **Qgap(1..8) reproduced by pure scanning**: 4, 8, 48, 242, 844, 22020,
+    217070, 1092747 — first published values independently confirmed
+  - exactly-vs-at-least distinction test
+
+**Bug found and fixed in our own oracle during testing (lesson):**
+the first version of the exact-gap scan did not verify the LEFT boundary
+when the scan starts mid-run — it blessed 243 (inside the length-4 run
+242–245) as an "exact 3-gap". Fixed by tracking whether the run opened at
+a square-free boundary; mid-run starts are now ignored for exact semantics
+but still valid for at-least semantics. This is precisely the class of
+boundary bug the engine must be tested against — the test now encodes it.
+
+**Reference repo cloned** to `reference/double-square` (commit 987c760);
+`results/` contains prior search outputs (doublesqf_list.txt, summary_calc.txt,
+pw4_len7_list.txt) — provenance review delegated to the source-review agent
+(running in background).
+
 ## 2026-12-02 — Phase 0 + Phase 1 research session
 
 **Sources read:**
