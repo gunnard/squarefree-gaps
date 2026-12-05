@@ -1,5 +1,47 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — Engine 3 (Improvement VI chained list): bug fixed, validated, NOT a win
+
+**Correctness bug (found when resuming the interrupted validation; fixed):**
+in `MarmetV3::pop_advance()`, the `i == 0` reinsertion branch inserted the
+advanced node *after* the current head and then moved `head_` to it whenever
+`v < nsf_[head_]`. That orphaned the old head: after the first pop the p2=9
+entry disappeared, so every multiple of 9 was never visited. Symptom: the
+selftest spun at 100% CPU; `runs --engine 3` on [2,100] reported only the
+multiples of 4. Fix: when `v < nsf_[head_]`, splice at the front
+(`nxt_[i] = head_; head_ = i`), otherwise walk from the head. File:
+`engine/src/sqfgap3.hpp`.
+
+**Validation:** selftest ✓ (Qgap(1..8) reproduced by engines 1 and 3; NP2min
+table matches A107079); `tests/cross_validate.py` ✓ on all 8 adversarial
+ranges for both engines (through 1e10+20k), exact run-list equality with the
+Python oracle.
+
+**Benchmark** (Lmin=14, 2e9-number ranges, single core, skip on unless noted):
+
+| engine | scale | n/s |
+|---|---|---|
+| 1 (v1) | 1e12 | **8.83e8** |
+| 3 (VI) | 1e12 | 3.63e8 |
+| 1 (v1) | 1e15 | **7.85e8** |
+| 3 (VI) | 1e15 | 3.49e8 |
+| 1 (v1) | 1e12, no-skip (2e8 range) | 2.68e8 |
+| 3 (VI) | 1e12, no-skip (2e8 range) | 2.81e8 |
+
+Without skip the chained list is only ~5% faster; with skip it is 2.2–2.4x
+**slower**. Root cause: the skip path advances entries one at a time
+(`while (nsf_[head_] < new_n) pop_advance()`), so every skipped entry pays a
+linked-list reinsertion. v1 advances the sorted prefix in bulk. The skip is
+the dominant optimization in v1 (3.2x over no-skip), so VI's pointer-write
+gain is swamped.
+
+**Decision:** v1 remains the engine of record. Engine 3 stays available via
+`--engine 3` as an experimental/reference implementation, clearly non-default
+and now validated. Milestone 3b should not spend more time on VI pointer
+tuning; next sound candidates are SoA layout and/or a bulk-prefix advance for
+the chained list (advance the prefix, then rebuild/re-sort the list), followed
+by a re-benchmark against v1.
+
 ## 2026-12-03 — Milestone 3b first candidate REFUTED (window-cover walk)
 
 **Finding (with counterexample):** the proposed "consume-loop" engine — walk

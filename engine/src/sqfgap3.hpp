@@ -141,12 +141,20 @@ class MarmetV3 {
 
         // reinsertion search
         if (i == 0) {
-            // no lower-index entries: walk from the list head
+            // No lower-index entries to jump from. If v is below the current
+            // head it must go at the very front; otherwise walk from the head.
+            // (The old code inserted after the head and then moved head_ to i,
+            // which orphaned the previous head — e.g. the p2=9 entry vanished
+            // after the first pop, losing every multiple of 9.)
+            if (nsf_[head_] > v) {
+                nxt_[i] = head_;
+                head_ = i;
+                return;
+            }
             u32 j = head_;
             while (nsf_[nxt_[j]] < v) j = nxt_[j];
             nxt_[i] = nxt_[j];
             nxt_[j] = i;
-            if (nsf_[head_] > v) head_ = i;  // inserted at the very front
             return;
         }
         u32 j = i - 1;  // proven: nsf_[i-1] < v, so insertion is after i-1
