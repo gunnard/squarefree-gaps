@@ -108,6 +108,18 @@ python3 scripts/campaign_parallel.py --status --state-dir results/par_campaign
 Use `--workers` ≤ available cores (leave one for the OS). The global range
 is fixed per `--state-dir`; use a new directory for a different range.
 
+**One-command autorun (recommended):** resumes the current chunk after a
+reboot/crash, waits if a chunk is already running, and rolls to the next
+1e14 chunk automatically when one completes cleanly.
+
+```bash
+python3 scripts/campaign_autorun.py          # resume + keep rolling
+python3 scripts/campaign_autorun.py --status # show progress
+python3 scripts/campaign_autorun.py --once   # run only one chunk
+```
+
+Stop safely with `Ctrl-C` (if autorun is waiting) or `pkill -f 'engine/build/sqfgap runs'`; re-run the same command to resume.
+
 Progress checkpoints to `results/campaign_state.json`; qualifying gaps append
 to `results/campaign_gaps.jsonl`. Kill and re-run the same command to resume.
 Re-running with a **larger `--end`** extends the campaign; the other
