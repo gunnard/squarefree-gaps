@@ -1,5 +1,20 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-02 — Monitoring integration (Hermes + Discord)
+
+- Discord push channel: **#thevoid** (HiVE Productions gateway, launchd-managed).
+  Test message delivered and confirmed by Gunnard.
+- **Daily digest**: Hermes cron `6abbc4e3c2c0` ("squarefree-digest"), 9:00 AM ET
+  — reports new commits (24h), recent RESEARCH_LOG entries, and remaining/done
+  task counts from docs/03-implementation-plan.md.
+- **Milestone alerts convention**: on every milestone completion (commit +
+  push), run:
+  `hermes send -t discord:#thevoid "✅ squarefree-gaps: <milestone> — <one-line result>"`
+  All future sessions working in this repo should follow this convention.
+- Division of labor standing rule: OpenCode does all numerical/engineering
+  work (deterministic code is the only numerical authority); Hermes is the
+  monitoring/notification layer only.
+
 ## 2026-12-02 — Milestone 0 complete: source review of double-square
 
 **Review agent analysed all src/ files against the paper (file:line evidence).
