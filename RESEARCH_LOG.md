@@ -51,15 +51,17 @@ the known-good (0,2).
 - prime order ascending (small primes first).
 
 **Re-test:** 1-minute runs with the fixes reach ~190k nodes in the (0,2)
-variant, still 0 witnesses (~3.2k nodes/s — Python big-int bound). A fair
-15-minute re-test is running.
+variant, still 0 witnesses (~3.2k nodes/s — Python big-int bound). The fair
+15-minute re-test with the fixed search: **2,878,434 nodes, still only
+variant (0,2) completed, 0 witnesses, no improvement** over Wong.
 
-**Reading:** the assignment space is astronomical and the least CRT solution
-is essentially uniform over a huge modulus, so more random/DFS assignment
-search in Python is unlikely to beat Wong. If the 15-minute re-test fails,
-park the DFS and move the CRT track to either (a) a C++ `__int128` search
-(~100x node rate) or (b) a constructive covering-system search (choose N,
-factor N+j, derive the covering squares) — not more Python DFS.
+**Decision:** park the Python CRT DFS. At ~3.2k nodes/s it cannot explore a
+meaningful fraction of the assignment space, and the least CRT solution is
+essentially uniform over a huge modulus, so more of the same is unlikely to
+beat Wong. If this track is revisited: (a) a C++ `__int128` search (~100x
+node rate) or (b) a constructive covering-system search (choose N, factor
+N+j, derive the covering squares) — not more Python DFS. Priority stays on
+the campaign, where compute maps directly to verified range.
 
 ## 2026-12-03 — Campaign started; segment-size scaling measured
 
