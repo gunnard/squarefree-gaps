@@ -1,5 +1,13 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — Campaign harness tests added
+
+`tests/test_campaign.py` (5 tests, 0.6 s): full run finds 844/1680; resume
+after `--max-segments` is duplicate-free; a larger `--end` resumes from the
+checkpoint; shrinking `--end` is refused; `--status` reports progress.
+`make test` now = engine selftest + oracle unittest + cross-validation +
+campaign-test — all green.
+
 ## 2026-12-03 — Campaign extended to 1.25881e17 (1e13 chunk)
 
 `scripts/campaign.py` now accepts a larger `--end` on resume (the other
