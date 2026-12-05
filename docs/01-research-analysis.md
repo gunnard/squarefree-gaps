@@ -97,6 +97,10 @@ linear in the count of non-square-free numbers scanned (≈39% of all integers).
 Additional Wong CRT upper bounds (gap **exists** but is not the first occurrence):
 Qgap(19) ≤ 31 310 794 237 768 728 712, through Qgap(24) ≤ 2.85×10³⁰.
 
-Open item: whether any values Qgap(10)…Qgap(18) have been improved since 2012 —
-the paper's own web page (marmet.org/louis/sqfgap) and OEIS history are the sources
-to check; OEIS currently matches the 2012 table exactly.
+**Post-2012 update (see docs/04-literature-review.md for full citations):**
+Mossinghoff–Oliveira e Silva–Trudgian (2019) extended the computational record
+to x = 10¹⁸ — the longest known gap remains 18, so Qgap(19) > ≈1×10¹⁸. The
+"open item" below is RESOLVED: no published first-occurrence improvements since
+2012, and no published algorithmic replacement for the Marmet enumeration.
+Our improvement tracks (exact window-cover test, CRT bound shrinking) are
+original derivations, added as Milestones 3b/7.

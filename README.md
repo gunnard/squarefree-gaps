@@ -23,6 +23,15 @@ The search verified that no gap longer than 18 exists below N = 125 870 000 000 
 and E. Wong's CRT constructions proved a 19-gap exists at
 31 310 794 237 768 728 712. The next open target is **Qgap(19)**.
 
+**Post-2012 literature (see `docs/04-literature-review.md`):**
+Mossinghoff, Oliveira e Silva & Trudgian (2019) extended the computational
+record to x = 10¹⁸ — the longest known gap is still 18, giving a verified
+floor of ≈1×10¹⁸ for Qgap(19) (to be re-verified by this project per its
+rules). Kumchev et al. (JNT 2024) provide explicit max-gap bounds. No
+published post-2012 algorithm replaces Marmet's enumeration; this project
+contributes original improvement tracks (exact window-cover test, CRT
+upper-bound shrinking), each justified, tested, and benchmarked.
+
 - Primary reference: [Marmet, arXiv:1210.3829](https://arxiv.org/abs/1210.3829)
 - Original implementation (reference only, GPL-3.0):
   [sikefield3/double-square](https://github.com/sikefield3/double-square)
@@ -47,7 +56,8 @@ and a benchmark against the previous implementation.
 ## Layout
 
 ```
-docs/           research analysis, reality check, algorithm spec, plans
+docs/           research analysis, reality check, algorithm spec, plans,
+                literature review
 oracle/         Python reference implementation (correctness oracle)
 engine/         C++20 optimized engine
 tests/          cross-validation and property tests
