@@ -175,15 +175,28 @@ def main() -> int:
     if args.state.exists():
         state = json.loads(args.state.read_text())
         state.setdefault("engine", args.engine)
-        expected = {"start": args.start, "end": args.end,
-                    "min_length": args.min_length, "segment": args.segment,
-                    "engine": args.engine}
-        mismatch = {k: (state.get(k), v) for k, v in expected.items() if state.get(k) != v}
+
+        # Permit extending the campaign end (the common resume case); never
+        # shrink it, and never change the other structural parameters.
+        if args.end < state["end"]:
+            raise SystemExit(
+                f"--end {args.end:,} is smaller than the state's end "
+                f"{state['end']:,}; use --reset to restart a shorter campaign")
+        end_extended = args.end > state["end"]
+        if end_extended:
+            state["end"] = args.end
+
+        fixed = {"start": args.start, "min_length": args.min_length,
+                 "segment": args.segment, "engine": args.engine}
+        mismatch = {k: (state.get(k), v) for k, v in fixed.items() if state.get(k) != v}
         if mismatch:
             raise SystemExit(f"state/config mismatch {mismatch}; use --reset to start over")
         if state.get("overlap") != overlap:
             # Overlap can be recomputed safely; just adopt it.
             state["overlap"] = overlap
+        if end_extended:
+            state["updated_at"] = iso_now()
+            atomic_write_json(args.state, state)
     else:
         state = {
             "start": args.start, "end": args.end,

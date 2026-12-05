@@ -1,5 +1,15 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — Campaign extended to 1.25881e17 (1e13 chunk)
+
+`scripts/campaign.py` now accepts a larger `--end` on resume (the other
+structural parameters must match), instead of forcing a reset. The 1e12
+checkpoint at 125,871,000,000,000,001 was extended to
+**125,881,000,000,000,000** (1e13 more numbers, 100 × 1e11 segments,
+~2.4 h at the measured 1.28e9 n/s). Still only ~1.1e-5 of the
+(1.2587e17, 1e18] re-verification interval — the campaign is compute-bound,
+not harness-bound.
+
 ## 2026-12-03 — Qgap(15) reproduction started (checkpointed)
 
 Qgap(15) = 79,180,770,078,548 is the next known value. Running it as a

@@ -97,8 +97,10 @@ all setup; 1e11–1e12 amortizes it.
 
 Progress checkpoints to `results/campaign_state.json`; qualifying gaps append
 to `results/campaign_gaps.jsonl`. Kill and re-run the same command to resume.
-Segments overlap by `max(min_length+1, 2e6)` and gaps are de-duplicated, so
-boundary-straddling runs are not missed.
+Re-running with a **larger `--end`** extends the campaign; the other
+structural parameters must match. Segments overlap by
+`max(min_length+1, 2e6)` and gaps are de-duplicated, so boundary-straddling
+runs are not missed.
 
 ## License
 
