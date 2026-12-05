@@ -1,5 +1,48 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-02 — Milestone 0 complete: source review of double-square
+
+**Review agent analysed all src/ files against the paper (file:line evidence).
+Key verified findings:**
+
+1. **Improvement coverage**: I–IV fully implemented; V (closeness test) and VII
+   (three-square spacing) partial — gated behind an `m_improvement` level switch
+   (sqfmarmet.cpp:57-84). VI (chained list) only at higher levels. The paper's
+   full speed chain is NOT all active by default.
+2. **Overflow: confirmed risk.** `UBNUM` = unsigned long long throughout
+   (global.h:23), NO overflow checks anywhere; Qgap(18) ≈ 1.26e17 fits but
+   p2·k products and nsqf additions (sqfmarmet.cpp:120,144,288-291,328,364,380,403)
+   can exceed 2^64 silently. Our engine: checked arithmetic, non-negotiable.
+3. **Duplicate handling correct**: all tied nsqf entries advanced
+   (sqfmarmet.cpp:360-373).
+4. **NP2min trap found**: fillNP2Min() (sqfmarmet.cpp:240) uses the shortcut
+   `val += ((j % 4)*(j % 9)) ? 1 : 0` — a square-free test valid ONLY for
+   j <= 24 (squares 25, 49,... unchecked; 16 falls out via 4). Extending
+   m_NP2minLen beyond ~24 silently corrupts the table. Our engine computes
+   NP2min from the closed form instead (oracle/np2min.py, validated L=1..24).
+5. **checkresult.cpp** verifies gap boundaries and interior; **factor.cpp**
+   proves square-freeness via factorization + hasPower (NTL). Good model for
+   our verification pipeline.
+6. **results/ provenance — verified directly against the raw file** (the review
+   agent overclaimed "full table reproduction"): summary_calc.txt shows the
+   author's own runs confirming **Qgap(14) = 1043460553364** plus the next three
+   length-14 gaps (4086996180820, 5795458534275, 5907695879319 — matching
+   Marmet's Appendix B list), timestamped 2019-01-26. The rest of the file is
+   the author's EXTENSIONS of the algorithm to higher powers: cubefree (exp=3,
+   cf. OEIS A271443), 4th/5th power gaps, and double-squareful (p²q²) gaps.
+   The full published Qgap table was NOT re-verified by the repo.
+7. **Hardcoded config** (main.cpp:686-693): exp=3, gaplen=7, startVal≈2.29e15,
+   120-min batch — i.e., a cubefree experiment, not a Qgap search.
+
+**Top-3 engine test priorities inherited from this review:**
+- skip/closeness-logic correctness (Improvements V/VII are exactly where the
+  reference is weakest — our engine must cross-validate these on oracle ranges)
+- explicit overflow protection at 2^64 (products, nsqf additions)
+- NP2min table correctness (closed form, not hand-coded shortcuts)
+
+**Verdict**: trustworthy as a REFERENCE for algorithm structure; not as an
+oracle or a production engine. Clean-room rebuild from the paper's spec stands.
+
 ## 2026-12-02 — Milestone 0/1: reference cloned, oracle built
 
 **Oracle (Python) created and validated:**
