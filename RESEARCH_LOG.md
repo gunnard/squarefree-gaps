@@ -1,5 +1,37 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — Engine 4 (bulk-prefix skip): validated, still behind v1
+
+**What:** v3's chained list with the Improvement-II skip done in bulk. Instead
+of popping and re-inserting every entry below `newN`, collect the prefix, set
+each `nsf` to `first_multiple_ge(newN, p2)`, sort that (small, ~13-entry)
+batch, and merge it back into the untouched suffix list. Regular enumeration
+still uses the per-entry `pop_advance` insertion. File:
+`engine/src/sqfgap4.hpp`; exposed as `--engine 4`.
+
+**Validation:** selftest ✓ (Qgap(1..8) for engines 1, 3, 4; NP2min table);
+`tests/cross_validate.py` ✓ for engines 1/3/4 on all 8 adversarial ranges
+(through 1e10+20k), exact oracle equality.
+
+**Benchmark** (Lmin=14, 2e9-number ranges, skip on, single core):
+
+| engine | 1e12 | 1e15 |
+|---|---|---|
+| 1 (v1) | **8.66e8** | **7.53e8** |
+| 3 (VI) | 3.61e8 | 3.49e8 |
+| 4 (VI + bulk skip) | 5.02e8 | 4.25e8 |
+
+Bulk-prefix recovers ~39% over v3 at 1e12 (3.61 -> 5.02e8) but v1 is still
+~1.7x faster. The remaining cost is per-pop linked-list insertion during
+normal enumeration plus prefix collect/merge overhead; v1's contiguous
+sorted-array shifts stay cache-friendly and win.
+
+**Decision:** v1 remains the engine of record. Engine 4 is kept as
+`--engine 4` (validated, experimental). The chained-list line is closed for
+now; the next engine experiment should target v1's hot loop with an SoA
+layout (e.g. `nsqf` + 32-bit prime index, shifts of 12 bytes instead of 16,
+or a packed `{nsqf,pidx}` array), not more linked-list tuning.
+
 ## 2026-12-03 — Engine 3 (Improvement VI chained list): bug fixed, validated, NOT a win
 
 **Correctness bug (found when resuming the interrupted validation; fixed):**
