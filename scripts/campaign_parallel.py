@@ -95,7 +95,9 @@ def print_status(state_dir: Path, out_path: Path) -> int:
     print(f"range:    [{meta['start']:,}, {meta['end']:,}]  "
           f"min_length={meta['min_length']}  engine={meta['engine']}  "
           f"workers={meta['workers']}")
-    total_numbers = total_secs = done = total = 0
+    total_numbers = done = total = 0
+    agg_rate = 0.0
+    active = 0
     for i in range(meta["workers"]):
         p = worker_state_path(state_dir, i)
         if not p.exists():
@@ -109,15 +111,16 @@ def print_status(state_dir: Path, out_path: Path) -> int:
         print(f"  w{i}: {progressed:,}/{span:,} ({pct:.2f}%) · "
               f"{nps:.3g} n/s · next {st['next_start']:,}")
         total_numbers += st["total_numbers"]
-        total_secs += st["total_seconds"]
         done += progressed
         total += span
-    agg = total_numbers / total_secs if total_secs else 0.0
+        if nps > 0 and progressed < span:
+            agg_rate += nps
+            active += 1
     gaps = len(read_gaps(out_path))
     print(f"aggregate: {done:,}/{total:,} ({100.0 * done / total if total else 0:.2f}%) · "
-          f"{agg:.3g} n/s · {gaps} gap(s) in {out_path}")
-    if agg and total > done:
-        eta = (total - done) / agg
+          f"{agg_rate:.3g} n/s ({active} active) · {gaps} gap(s) in {out_path}")
+    if agg_rate and total > done:
+        eta = (total - done) / agg_rate
         d, rem = divmod(int(eta), 86400)
         h, rem = divmod(rem, 3600)
         m, s = divmod(rem, 60)
