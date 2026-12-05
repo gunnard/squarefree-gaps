@@ -209,15 +209,22 @@ class MarmetV1 {
                         }
                         u64 new_n = ary_[k].nsqf - min_len_ + 1;
                         if (new_n <= prev) die("skip went backwards", new_n, prev);
-                        // advance every entry below new_n
-                        for (size_t i = 0; i < count_; ++i) {
-                            if (ary_[i].nsqf < new_n)
-                                ary_[i].nsqf = first_multiple_ge(new_n, ary_[i].p2);
+                        // advance every entry below new_n — because the array
+                        // is sorted, these are exactly the PREFIX [0, j).
+                        // (v1 bug history: scanning the whole array and
+                        // full-sorting per skip made skips 100-3000x SLOWER
+                        // than no-skip; benchmark of 2026-12-02 caught it.)
+                        while (count_ > 0 && ary_[0].nsqf < new_n) {
+                            Entry e = ary_[0];
+                            u64 v = first_multiple_ge(new_n, e.p2);
+                            size_t i = 0;
+                            while (i + 1 < count_ && ary_[i + 1].nsqf < v) {
+                                ary_[i] = ary_[i + 1];
+                                ++i;
+                                stats_.shifts++;
+                            }
+                            ary_[i] = {v, e.p2};
                         }
-                        std::sort(ary_.begin(), ary_.begin() + count_,
-                                  [](const Entry& a, const Entry& b) {
-                                      return a.nsqf < b.nsqf;
-                                  });
                         prev = new_n - 1;
                         stats_.scanned += new_n - (m + 1);
                         stats_.skips++;

@@ -1,5 +1,39 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — Milestone 2 COMPLETE: benchmark + skip-performance fix
+
+**Benchmark (single core, Lmin=14, 2e9-number ranges):**
+
+| Config | 1e12 scale | 1e15 scale |
+|---|---|---|
+| v1 skip (buggy) | 2.27e6 n/s | 9.05e4 n/s |
+| v1 no-skip | 2.79e8 n/s | 2.73e8 n/s |
+| v1 skip (FIXED) | **8.81e8 n/s** | **7.84e8 n/s** |
+
+**Bug 1 (mine, fixed):** skip implementation did a full linear scan of the
+entry array plus a full std::sort per skip — 100-3000x slower than no-skip
+and degrading with N. Fix: the array is sorted, so entries below the jump
+target are a PREFIX; advance-by-reinsertion on the prefix only. Result:
+388x (1e12) and 8664x (1e15) faster; skip now 3.2x faster than no-skip,
+matching the paper's ~5x claim. Selftest + cross-validation still pass.
+
+**Bug 2 (Phase 0 arithmetic error, corrected in docs):** the original
+compute table claimed "days-to-weeks" — a seconds-to-days conversion
+mistake. Measured truth: 32 cores at fixed-skip v1 rates (~2.5e10 n/s)
+need ~4-6 months to scan floor->central estimate, ~38 years for the full
+bracket. Milestone 7 (CRT shrinking) is therefore critical-path for a
+full proof; the primary campaign structure is scan-from-floor until the
+first 19-gap (expected months at v1 rates, less with Milestone 3b).
+
+**Positives from measurement:** no-skip throughput is IDENTICAL at 1e12
+and 1e15 scales — confirming the front-touching design keeps the hot
+array cache-resident as N grows. The original team's aggregate rate
+(6.7e8 n/s over 6 years) is beaten by ONE modern core at fixed-skip
+rates (7.8e8 n/s).
+
+Milestone 2 gates all green: build ✓ selftest ✓ cross-validation ✓
+benchmark ✓. Milestone 2 complete.
+
 ## 2026-12-02 — Literature update: floor raised, improvement tracks added
 
 **Post-2012 literature found (websearch):**
