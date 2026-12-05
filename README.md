@@ -65,6 +65,35 @@ results/        machine-readable experiment outputs
 RESEARCH_LOG.md chronological log of discoveries, failures, decisions
 ```
 
+## Running the code
+
+```bash
+make build        # configure + compile the engine (engine/build/sqfgap)
+make test         # engine selftest + oracle unittest + cross-validation
+make verify       # reproduce Qgap(1..13) from OEIS A051681 (~3 min)
+make bench        # engine v1 benchmark at the 1e12 scale
+```
+
+`make verify` writes `results/known_table_verification.json`. A full
+reproduction of Qgap(14) takes ~20 min; 15 takes ~25 h:
+
+```bash
+python3 tests/verify_known_table.py --through 14 --yes
+```
+
+**Campaign (resumable):**
+
+```bash
+python3 scripts/campaign.py --start 125870000000000000 \
+    --end 1000000000000000000 --min-length 19
+python3 scripts/campaign.py --status
+```
+
+Progress checkpoints to `results/campaign_state.json`; qualifying gaps append
+to `results/campaign_gaps.jsonl`. Kill and re-run the same command to resume.
+Segments overlap by `max(min_length+1, 2e6)` and gaps are de-duplicated, so
+boundary-straddling runs are not missed.
+
 ## License
 
 MIT — this is a clean-room implementation from the published algorithm

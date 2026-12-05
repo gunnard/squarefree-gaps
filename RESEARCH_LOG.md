@@ -1,5 +1,39 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — Milestone 4 baseline: Qgap(1..13) reproduced; campaign harness live
+
+**Reproduction (engine v1, `tests/verify_known_table.py --through 13`):**
+
+- L = 1..8: individual tiny scans; all match OEIS A051681.
+- L = 9..13: one `--min-length 9` scan of [2, 82,462,576,243] in **162.9 s**
+  (~8.5e8 n/s). First exact runs found:
+  - Qgap(9)  = 8,870,024
+  - Qgap(10) = 262,315,467
+  - Qgap(11) = 221,167,422
+  - Qgap(12) = 47,255,689,915
+  - Qgap(13) = 82,462,576,220
+  All match the published table. 5,675 runs of length >= 9 were seen; no
+  14+ anomaly before Qgap(13).
+- Machine-readable: `results/known_table_verification.json`.
+
+**One-command runner (new):** `Makefile` targets `build`, `selftest`, `oracle`,
+`crossvalidate`, `verify`, `test`, `bench`. `make test` = engine selftest +
+oracle unittest (8 tests, 3.1 s) + cross-validation (engines 1/3/4). README
+"Running the code" documents the same.
+
+**Campaign harness (new):** `scripts/campaign.py` — resumable segmented scan:
+- atomic checkpoint in `results/campaign_state.json`
+- qualifying gaps appended to `results/campaign_gaps.jsonl`
+- `--status`, `--max-segments`, `--reset`
+- overlap default `max(min_length+1, 2e6)`, gaps de-duplicated by
+  `(start, length)` so boundary-straddling runs are not missed
+- demo verified: [2, 2000] min_length 5 found 844 and 1680 across segments;
+  `--max-segments 2` then resume completed [2, 100000] with no duplicates.
+
+**Next:** Qgap(14) verification is running in the background (~20 min,
+1.043e12); Qgap(15) is ~25 h. Then the campaign can start from the verified
+floor with checkpoints.
+
 ## 2026-12-03 — Engine 4 (bulk-prefix skip): validated, still behind v1
 
 **What:** v3's chained list with the Improvement-II skip done in bulk. Instead
