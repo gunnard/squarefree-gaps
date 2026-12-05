@@ -1,5 +1,40 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — Milestone 3b first candidate REFUTED (window-cover walk)
+
+**Finding (with counterexample):** the proposed "consume-loop" engine — walk
+the sorted nsqf array consuming a whole run per step — is mathematically
+unsound. Counterexample: the run 844–848 (Qgap(5)).
+- 844 = 4·211, 845 = 5·13², 846 = 2·3²·47, 847 = 7·11², 848 = 4·212 = 2⁴·53.
+- Positions 844 AND 848 are both covered by the SAME square (4²). In the
+  nsqf array there is no p2=16 entry (16 is not a prime square, and is
+  redundant — multiples of 16 are already flagged by the 4-entry).
+- The consume-walk consumes the 4-entry at 844; position 848 is then
+  invisible (the entry's next multiple, 848, only appears after the entry
+  advances). The walk declares a hole at 848 → reports run_len=4 instead
+  of 5 → the genuine Qgap(5)=844 is lost. Cross-validation caught it
+  exactly as designed (oracle diff on [840, 860]).
+
+**Lesson: Marmet's pop discipline (pop min → advance → pop) is
+load-bearing.** A single prime-square may cover several positions inside
+one run, so run membership is only revealed incrementally through
+advancement. Any batched "inspect the window" shortcut must either advance
+consumed entries mid-walk (degenerating back into the pop loop) or risk
+exactly this loss.
+
+**Action:** engine 2 (sqfgap2.hpp) reverted; v1 (pop loop + prefix-skip)
+stands as the engine of record — selftest and 8-range cross-validation
+re-confirmed after the revert. Milestone 3b continues with sound
+candidates only: Improvement VI (chained-list sort, paper's ~3× claim) and
+SoA layout — both pure engineering with no soundness risk. The exact
+window-cover idea survives ONLY in a weaker form: after a run closes, the
+next entry beyond the hole is known (walk artifact) and can seed the next
+skip decision — to be explored against the existing skip logic later.
+
+**Also:** debug instrumentation added then removed (env SQFGAP_DEBUG);
+the p2=16-missing observation that cracked the case: 16 was never in the
+array because the sieve correctly uses prime squares only.
+
 ## 2026-12-03 — Milestone 2 COMPLETE: benchmark + skip-performance fix
 
 **Benchmark (single core, Lmin=14, 2e9-number ranges):**
