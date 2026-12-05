@@ -55,21 +55,16 @@ checkpoint at 125,871,000,000,000,001 was extended to
 (1.2587e17, 1e18] re-verification interval — the campaign is compute-bound,
 not harness-bound.
 
-## 2026-12-03 — Qgap(15) reproduction started (checkpointed)
+## 2026-12-04 — Qgap(15) reproduced (parallel campaign)
 
-Qgap(15) = 79,180,770,078,548 is the next known value. Running it as a
-checkpointed campaign slice rather than one 25-hour verifier call:
+Qgap(15) = **79,180,770,078,548** (length 15) reproduced.
 
-```
-scripts/campaign.py --start 2 --end 79180770078573 --min-length 15 \
-  --segment 1000000000000 --engine 5 \
-  --state results/repro15_state.json --out results/repro15_gaps.jsonl
-```
-
-- expected ~17 h at ~1.3e9 n/s; `--status` shows progress, kill/resume is safe
-- live state/gaps are gitignored (`results/*_state.json`, `results/*_gaps.jsonl`)
-- the first 15-gap should be Qgap(15); any longer run before it would be a
-  record anomaly and will be in the gaps JSONL
+- Run: 4 parallel workers, engine 5, `[2, 79,180,770,078,573]`, min_length 15,
+  1e12 segments (`results/par_repro15/`).
+- Started 2026-12-04 05:55:37 UTC, completed 2026-12-04 13:15:09 UTC (~7h20m wall).
+- Result: **1 gap total**, no other gaps/anomalies. All workers exit 0.
+- Gap record: `{"start": 79180770078548, "length": 15, "segment_start": 78385575558931, "segment_end": 79180770078573, "found_at": "2026-12-04T13:15:09.151055+00:00"}` (merged to `results/par_repro15_gaps.jsonl`).
+- Matches OEIS A051681 / known table exactly. Confirms no run of 15+ before 79,180,770,078,548 in this scan.
 
 ## 2026-12-03 — Qgap(14) reproduced
 
