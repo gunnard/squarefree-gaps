@@ -34,6 +34,38 @@
 - [ ] Cross-check vs double-square's `checkresult` where applicable
 - [ ] Mismatch report (expect none; investigate any)
 
+## Milestone 4.5 — Re-verify the modern floor (added 2026-12-02)
+- [ ] Scan (1.2587×10¹⁷, 1×10¹⁸] — the interval Mossinghoff–Oliveira e
+      Silva–Trudgian (2019) claim is free of 19+ gaps
+- [ ] On completion: our campaign floor becomes self-verified ≈1×10¹⁸
+- [ ] Cross-check any 14+ gaps found against their published record-gap list
+      (they report the longest gaps to 10¹⁸ — a mismatch means either their
+      list or our sieve is wrong; investigate before proceeding)
+
+## Milestone 3b — Algorithmic improvements (research + benchmark; parallel)
+The paper's Improvements V/VII are heuristic spacing tests. Available upgrades,
+each requiring justification + test + benchmark per project rules:
+- [ ] **Exact window-cover test**: non-sf positions in a window are exactly the
+      nsqf entries in it — a run of length ≥ L starts at s iff the entries in
+      [s, s+L−1] are consecutive integers. Exact, replaces heuristic skipping,
+      consumes whole runs per walk. Benchmark vs v1.
+- [ ] **Wheel periodicity** mod W = ∏ small p² (4·9·25·49 = 44100): precomputed
+      residue patterns cut small-prime marking work.
+- [ ] **Bitmap segmented sieve + word-parallel run detection** (SIMD): separate
+      implementation track; compare honestly against the nsqf design.
+
+## Milestone 7 — CRT upper-bound shrinking (parallel track, high leverage)
+Wong's Qgap(19) ≤ 3.1311×10¹⁹ came from 2000-era search over CRT modulus
+assignments. Goal: find a SMALLER witness for a 19-gap, directly shrinking the
+campaign's mandatory verification interval.
+- [ ] Reproduce Wong's construction method from the paper's description
+- [ ] Modern search: simulated annealing / hill-climbing over modulus
+      assignments (which prime-squares cover which positions of the 19-run)
+- [ ] Acceptance: a verified 19-gap witness < 3.1311×10¹⁹ (each position
+      certified divisible by its assigned prime-square)
+- [ ] Every improvement updates the reality-check bracket + campaign budget
+- [ ] Note: minimality is NOT claimed — this only shrinks the search ceiling
+
 ## Milestone 5 — Boundary verification pipeline (2–3 days)
 - [ ] Pollard Rho / ECM factorization for gap boundaries (independent of sieve)
 - [ ] Candidate protocol: sieve finds → boundaries factored → interval re-verified

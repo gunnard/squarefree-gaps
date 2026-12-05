@@ -1,5 +1,35 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-02 — Literature update: floor raised, improvement tracks added
+
+**Post-2012 literature found (websearch):**
+1. **Mossinghoff, Oliveira e Silva, Trudgian (arXiv:1912.04972, 2019)**: k-free
+   computations to 10¹⁸ including empirical squarefree-gap results; the 2023
+   Kumchev et al. paper summarizes their work as establishing the longest
+   squarefree gaps to 10¹⁸ (18-gap still record). → Verified floor for
+   Qgap(19) moves from Marmet's 1.2587e17 to ≈1e18. To be re-verified by us
+   (Milestone 4.5) before the campaign relies on it.
+2. **Kumchev, McCormick, McNew, Park, Scherr, Ziehr (arXiv:2211.09975, JNT 2024)**:
+   explicit max-gap bounds ((x, x+11x^{1/5}log x] contains a squarefree number).
+   Bounds gap LENGTHS near x; no help for locating first occurrences.
+3. No published post-2012 algorithmic replacement for Marmet's enumeration —
+   the core stands. OEIS A045882 correction note (Nielsen 2022) and record-gap
+   sequences A020753/54/55 noted for cross-checking.
+
+**Improvement tracks added to plan (user-approved):**
+- Milestone 3b: exact window-cover test (mathematical observation: non-sf
+  positions in a window are exactly the nsqf entries in it — a run of length
+  ≥ L starting at s exists iff the entries in [s, s+L-1] are consecutive
+  integers; exact test, replaces the heuristic spacing of Improvements V/VII),
+  wheel periodicity, bitmap/SIMD alternative track.
+- Milestone 7: CRT upper-bound shrinking (modern search for a smaller 19-gap
+  witness than Wong's 3.1311e19; directly shrinks the campaign interval).
+- Milestone 4.5: re-verify the MOT floor (1.2587e17 → 1e18) as the campaign's
+  first compute milestone.
+
+**Reality check revised**: bracket now ~31× wide (was 249×); estimates straddle
+1.3e18 (empirical) to 5.6e18 (bracket midpoint).
+
 ## 2026-12-02 — Milestone 2: Engine v1 built; skip-safety rule discovered
 
 **Engine v1 (C++20) implemented** — Marmet Improvements I + II:
