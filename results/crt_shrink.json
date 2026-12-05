@@ -1,0 +1,12 @@
+{
+  "wong_bound": 31310794237768728712,
+  "best_n": 31310794237768728712,
+  "ratio": 1.0,
+  "beats_wong": false,
+  "nodes": 138063,
+  "valid_witnesses": 0,
+  "witnesses": [],
+  "runtime_seconds": 60.0,
+  "seed": 20261203,
+  "timed_out": true
+}

@@ -34,10 +34,10 @@ RANGES = [
 ]
 
 
-def engine_runs(start: int, stop: int) -> list[tuple[int, int]]:
+def engine_runs(start: int, stop: int, engine: int = 1) -> list[tuple[int, int]]:
     out = subprocess.run(
         [BIN, "runs", "--start", str(start), "--end", str(stop),
-         "--min-length", "1", "--json"],
+         "--min-length", "1", "--json", "--engine", str(engine)],
         capture_output=True, text=True, check=True)
     data = json.loads(out.stdout)
     return [(g["start"], g["length"]) for g in data["gaps"]]
@@ -45,19 +45,21 @@ def engine_runs(start: int, stop: int) -> list[tuple[int, int]]:
 
 def main() -> int:
     failures = 0
-    for start, stop in RANGES:
-        oracle = all_runs(start, stop)
-        engine = engine_runs(start, stop)
-        ok = oracle == engine
-        status = "OK " if ok else "FAIL"
-        print(f"[{status}] [{start}, {stop}]  oracle={len(oracle)} runs, "
-              f"engine={len(engine)} runs")
-        if not ok:
-            failures += 1
-            only_oracle = set(oracle) - set(engine)
-            only_engine = set(engine) - set(oracle)
-            print(f"    only in oracle: {sorted(only_oracle)[:5]}")
-            print(f"    only in engine: {sorted(only_engine)[:5]}")
+    for eng in (1, 3):
+        print(f"--- engine {eng} ---")
+        for start, stop in RANGES:
+            oracle = all_runs(start, stop)
+            engine_r = engine_runs(start, stop, eng)
+            ok = oracle == engine_r
+            status = "OK " if ok else "FAIL"
+            print(f"[{status}] [{start}, {stop}]  oracle={len(oracle)} runs, "
+                  f"engine={len(engine_r)} runs")
+            if not ok:
+                failures += 1
+                only_oracle = set(oracle) - set(engine_r)
+                only_engine = set(engine_r) - set(oracle)
+                print(f"    only in oracle: {sorted(only_oracle)[:5]}")
+                print(f"    only in engine: {sorted(only_engine)[:5]}")
     print("\nCROSS-VALIDATION " + ("PASSED ✓" if failures == 0 else f"FAILED ({failures} ranges)"))
     return 0 if failures == 0 else 1
 

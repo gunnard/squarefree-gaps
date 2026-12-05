@@ -9,6 +9,7 @@
 //   np2min --max L                  print NP2min table (cross-check vs OEIS)
 
 #include "sqfgap.hpp"
+#include "sqfgap3.hpp"
 
 #include <chrono>
 #include <cstring>
@@ -41,21 +42,29 @@ static void print_selftest() {
         {1, 4}, {2, 8}, {3, 48}, {4, 242},
         {5, 844}, {6, 22020}, {7, 217070}, {8, 1092747},
     };
-    for (auto& k : known) {
-        // Search a little past Qgap(L) so the gap's run closes within the
-        // interval (the run extends to q+L-1; its right neighbour q+L must
-        // also be inside the range for exact-boundary confirmation).
-        u64 end = k.q + k.L + 10;
-        MarmetV1 eng2(2, end, k.L, true);
-        auto first = eng2.run();
-        bool first_is_q = !first.empty() && first[0].start == k.q &&
-                          first[0].length == k.L;
-        if (!first_is_q) {
-            std::printf("Qgap(%u): expected %llu — engine disagrees ✗\n",
-                        k.L, (unsigned long long)k.q);
-            std::exit(1);
+    for (int engine = 1; engine <= 3; engine += 2) {
+        for (auto& k : known) {
+            // Search a little past Qgap(L) so the gap's run closes within the
+            // interval (the run extends to q+L-1; its right neighbour q+L must
+            // also be inside the range for exact-boundary confirmation).
+            u64 end = k.q + k.L + 10;
+            std::vector<Gap> first;
+            if (engine == 3) {
+                MarmetV3 eng2(2, end, k.L, true);
+                first = eng2.run();
+            } else {
+                MarmetV1 eng2(2, end, k.L, true);
+                first = eng2.run();
+            }
+            bool first_is_q = !first.empty() && first[0].start == k.q &&
+                              first[0].length == k.L;
+            if (!first_is_q) {
+                std::printf("Qgap(%u): expected %llu — engine %d disagrees ✗\n",
+                            k.L, (unsigned long long)k.q, engine);
+                std::exit(1);
+            }
         }
-        std::printf("Qgap(%u) = %llu ✓\n", k.L, (unsigned long long)k.q);
+        std::printf("engine %d: Qgap(1..8) reproduced ✓\n", engine);
     }
     std::printf("selftest OK\n");
 }
@@ -86,6 +95,7 @@ int main(int argc, char** argv) {
     u64 start = 0, end = 0;
     u32 min_len = 1;
     bool skip = true, json = false;
+    int engine = 1;
 
     for (int i = 2; i < argc; ++i) {
         if (std::strcmp(argv[i], "--start") == 0) start = parse_u64(argv[++i]);
@@ -93,15 +103,27 @@ int main(int argc, char** argv) {
         else if (std::strcmp(argv[i], "--min-length") == 0) min_len = static_cast<u32>(parse_u64(argv[++i]));
         else if (std::strcmp(argv[i], "--no-skip") == 0) skip = false;
         else if (std::strcmp(argv[i], "--json") == 0) json = true;
+        else if (std::strcmp(argv[i], "--engine") == 0) engine = static_cast<int>(parse_u64(argv[++i]));
     }
 
     if (mode == "runs" || mode == "bench") {
         auto t0 = std::chrono::steady_clock::now();
-        MarmetV1 eng(start, end, min_len, skip);
-        auto gaps = eng.run();
+        std::vector<Gap> gaps;
+        Stats st;
+        size_t entries = 0;
+        if (engine == 3) {
+            MarmetV3 eng(start, end, min_len, skip);
+            gaps = eng.run();
+            st = eng.stats();
+            entries = eng.entry_count();
+        } else {
+            MarmetV1 eng(start, end, min_len, skip);
+            gaps = eng.run();
+            st = eng.stats();
+            entries = eng.entry_count();
+        }
         auto t1 = std::chrono::steady_clock::now();
         double secs = std::chrono::duration<double>(t1 - t0).count();
-        const auto& st = eng.stats();
 
         if (json) {
             std::printf("{\"range\":[%llu,%llu],\"min_length\":%u,\"gaps\":[",
@@ -122,14 +144,14 @@ int main(int argc, char** argv) {
             if (mode == "bench") {
                 double rate = (end - start + 1) / (secs > 0 ? secs : 1e-9);
                 std::fprintf(stderr,
-                             "bench: [%llu, %llu] Lmin=%u skip=%d · %.3fs · %.3g n/s · "
+                             "bench: [%llu, %llu] Lmin=%u skip=%d engine=%d · %.3fs · %.3g n/s · "
                              "nonsf=%llu skips=%llu shifts=%llu · entries=%zu\n",
                              (unsigned long long)start, (unsigned long long)end,
-                             min_len, (int)skip, secs, rate,
+                             min_len, (int)skip, engine, secs, rate,
                              (unsigned long long)st.nonsf_pops,
                              (unsigned long long)st.skips,
                              (unsigned long long)st.shifts,
-                             eng.entry_count());
+                             entries);
             }
         }
         return 0;
