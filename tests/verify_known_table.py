@@ -55,11 +55,12 @@ KNOWN = {
 }
 
 
-def run_engine(binary: Path, start: int, end: int, min_len: int) -> tuple[list[dict], float]:
+def run_engine(binary: Path, start: int, end: int, min_len: int,
+               engine: int = 1) -> tuple[list[dict], float]:
     t0 = time.monotonic()
     proc = subprocess.run(
         [str(binary), "runs", "--start", str(start), "--end", str(end),
-         "--min-length", str(min_len), "--json"],
+         "--min-length", str(min_len), "--engine", str(engine), "--json"],
         capture_output=True, text=True, check=True,
     )
     secs = time.monotonic() - t0
@@ -81,6 +82,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--through", type=int, default=13, help="highest L to verify (default 13)")
+    ap.add_argument("--engine", type=int, default=1, help="engine id (1=v1, 5=SoA; default 1)")
     ap.add_argument("--binary", type=Path, default=DEFAULT_BIN)
     ap.add_argument("--json-out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--yes", action="store_true", help="skip the long-run confirmation")
@@ -112,7 +114,7 @@ def main() -> int:
     for L in range(1, min(8, through) + 1):
         expected = KNOWN[L]
         end = expected + L + 10
-        gaps, secs = run_engine(args.binary, 2, end, L)
+        gaps, secs = run_engine(args.binary, 2, end, L, args.engine)
         hit = first_exact(gaps, L)
         found = int(hit["start"]) if hit else None
         ok = found == expected
@@ -129,7 +131,7 @@ def main() -> int:
         end = KNOWN[top] + top + 10
         print(f"  scanning [2, {end:,}] with --min-length 9 "
               f"(one pass for L=9..{top}) ...")
-        gaps, secs = run_engine(args.binary, 2, end, 9)
+        gaps, secs = run_engine(args.binary, 2, end, 9, args.engine)
         print(f"  scan done in {secs:.1f}s ({len(gaps)} gap(s) of length >= 9)")
 
         first_by_len: dict[int, dict] = {}
@@ -168,6 +170,7 @@ def main() -> int:
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "engine": str(args.binary),
+        "engine_id": args.engine,
         "through": through,
         "status": status,
         "rows": rows,

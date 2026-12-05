@@ -45,7 +45,7 @@ def engine_runs(start: int, stop: int, engine: int = 1) -> list[tuple[int, int]]
 
 def main() -> int:
     failures = 0
-    for eng in (1, 3, 4):
+    for eng in (1, 3, 4, 5):
         print(f"--- engine {eng} ---")
         for start, stop in RANGES:
             oracle = all_runs(start, stop)

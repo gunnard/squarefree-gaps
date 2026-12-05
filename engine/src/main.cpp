@@ -11,6 +11,7 @@
 #include "sqfgap.hpp"
 #include "sqfgap3.hpp"
 #include "sqfgap4.hpp"
+#include "sqfgap5.hpp"
 
 #include <chrono>
 #include <cstring>
@@ -43,7 +44,7 @@ static void print_selftest() {
         {1, 4}, {2, 8}, {3, 48}, {4, 242},
         {5, 844}, {6, 22020}, {7, 217070}, {8, 1092747},
     };
-    for (int engine : {1, 3, 4}) {
+    for (int engine : {1, 3, 4, 5}) {
         for (auto& k : known) {
             // Search a little past Qgap(L) so the gap's run closes within the
             // interval (the run extends to q+L-1; its right neighbour q+L must
@@ -55,6 +56,9 @@ static void print_selftest() {
                 first = eng2.run();
             } else if (engine == 4) {
                 MarmetV4 eng2(2, end, k.L, true);
+                first = eng2.run();
+            } else if (engine == 5) {
+                MarmetV5 eng2(2, end, k.L, true);
                 first = eng2.run();
             } else {
                 MarmetV1 eng2(2, end, k.L, true);
@@ -122,6 +126,11 @@ int main(int argc, char** argv) {
             entries = eng.entry_count();
         } else if (engine == 4) {
             MarmetV4 eng(start, end, min_len, skip);
+            gaps = eng.run();
+            st = eng.stats();
+            entries = eng.entry_count();
+        } else if (engine == 5) {
+            MarmetV5 eng(start, end, min_len, skip);
             gaps = eng.run();
             st = eng.stats();
             entries = eng.entry_count();

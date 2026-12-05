@@ -85,9 +85,12 @@ python3 tests/verify_known_table.py --through 14 --yes
 
 ```bash
 python3 scripts/campaign.py --start 125870000000000000 \
-    --end 1000000000000000000 --min-length 19
+    --end 1000000000000000000 --min-length 19 --engine 5
 python3 scripts/campaign.py --status
 ```
+
+`--engine 5` selects the SoA layout (~5.5% faster than the v1 reference,
+which remains the default).
 
 Progress checkpoints to `results/campaign_state.json`; qualifying gaps append
 to `results/campaign_gaps.jsonl`. Kill and re-run the same command to resume.

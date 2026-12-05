@@ -1,5 +1,33 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — Engine 5 (SoA + 32-bit prime index): +5.5%, first win over v1
+
+**Layout:** the sorted queue is split into `nsqf_` (u64) and a parallel
+`pidx_` (u32) array of prime-square indices; the p2 values live in a small
+table. A shift moves 8+4 = 12 bytes instead of v1's 16-byte `{nsqf, p2}`
+entry, and p2 is fetched once per pop rather than copied on every shift.
+Algorithm is otherwise v1 (Improvements I + II, same skip and boundary rules).
+
+**Validation:**
+- selftest ✓ (engines 1, 3, 4, 5)
+- `tests/cross_validate.py` ✓ (engines 1/3/4/5, all 8 adversarial ranges)
+- known-table reproduction Qgap(1..13) ✓ in **155.6 s** (v1: 162.9 s on the
+  same [2, 8.246e10] scan — ~4.5% faster end-to-end)
+
+**Benchmark** (Lmin=14, skip on, alternating reps, 2e9 ranges):
+
+| scale | v1 | v5 | gain |
+|---|---|---|---|
+| 1e12 | 8.49–8.65e8 | 8.90–9.08e8 | ~+5% |
+| 1e15 | 7.70–7.84e8 | 8.26–8.32e8 | ~+5.5% |
+
+The gain is small but consistent across reps and scales — the first engine
+change that beats v1.
+
+**Decision:** v5 is the recommended engine for the campaign
+(`--engine 5`); v1 remains the CLI default/reference until broader-range
+testing. The verifier and campaign harness now accept `--engine`.
+
 ## 2026-12-03 — Milestone 4 baseline: Qgap(1..13) reproduced; campaign harness live
 
 **Reproduction (engine v1, `tests/verify_known_table.py --through 13`):**

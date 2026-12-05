@@ -80,11 +80,12 @@ def load_recorded(out_path: Path) -> set[tuple[int, int]]:
     return recorded
 
 
-def run_engine(binary: Path, start: int, end: int, min_len: int) -> tuple[list[dict], float]:
+def run_engine(binary: Path, start: int, end: int, min_len: int,
+               engine: int = 1) -> tuple[list[dict], float]:
     t0 = time.monotonic()
     proc = subprocess.run(
         [str(binary), "runs", "--start", str(start), "--end", str(end),
-         "--min-length", str(min_len), "--json"],
+         "--min-length", str(min_len), "--engine", str(engine), "--json"],
         capture_output=True, text=True,
     )
     secs = time.monotonic() - t0
@@ -105,7 +106,8 @@ def print_status(state: dict, state_path: Path, out_path: Path, recorded: set) -
     print(f"state:      {state_path}")
     print(f"gaps file:  {out_path}  ({len(recorded)} gap(s))")
     print(f"range:      [{state['start']:,}, {state['end']:,}]  "
-          f"min_length={state['min_length']}  segment={state['segment']:,}")
+          f"min_length={state['min_length']}  segment={state['segment']:,}"
+          f"  engine={state.get('engine', 1)}")
     print(f"progress:   {done:,}/{total:,} numbers ({pct:.4f}%)")
     print(f"next_start: {state['next_start']:,}")
     print(f"segments:   {state['segments_done']}  ·  elapsed {fmt_duration(state['total_seconds'])}"
@@ -126,6 +128,8 @@ def main() -> int:
                     help="numbers per segment (default 1e9)")
     ap.add_argument("--overlap", type=int, default=None,
                     help="left overlap for boundary runs (default max(min_length+1, 2e6))")
+    ap.add_argument("--engine", type=int, default=1,
+                    help="engine id (1=v1 reference, 5=SoA; default 1)")
     ap.add_argument("--binary", type=Path, default=DEFAULT_BIN)
     ap.add_argument("--state", type=Path, default=DEFAULT_STATE)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -168,8 +172,10 @@ def main() -> int:
 
     if args.state.exists():
         state = json.loads(args.state.read_text())
+        state.setdefault("engine", args.engine)
         expected = {"start": args.start, "end": args.end,
-                    "min_length": args.min_length, "segment": args.segment}
+                    "min_length": args.min_length, "segment": args.segment,
+                    "engine": args.engine}
         mismatch = {k: (state.get(k), v) for k, v in expected.items() if state.get(k) != v}
         if mismatch:
             raise SystemExit(f"state/config mismatch {mismatch}; use --reset to start over")
@@ -180,6 +186,7 @@ def main() -> int:
         state = {
             "start": args.start, "end": args.end,
             "min_length": args.min_length, "segment": args.segment,
+            "engine": args.engine,
             "overlap": overlap,
             "next_start": args.start,
             "segments_done": 0,
@@ -219,7 +226,8 @@ def main() -> int:
             seg_end = min(seg_start + state["segment"] - 1, state["end"])
             scan_start = max(state["start"], seg_start - state["overlap"]) if seg_start > state["start"] else state["start"]
 
-            gaps, secs = run_engine(args.binary, scan_start, seg_end, state["min_length"])
+            gaps, secs = run_engine(args.binary, scan_start, seg_end,
+                                    state["min_length"], state["engine"])
             new = 0
             with args.out.open("a") as fh:
                 for g in gaps:
