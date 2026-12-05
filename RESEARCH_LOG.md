@@ -1,5 +1,35 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — CRT DFS: 15-min negative result, root cause found (prime pool)
+
+**Run:** `crt/crt_search.py --minutes 15` (old code) → **2,920,583 nodes,
+0 valid witnesses**, best remains Wong's 31,310,794,237,768,728,712, timeout.
+Only **one** of the 36 structural variants (a4=0, b9=0) was reached; the DFS
+never got to Wong's (a4=0, b9=2) within the budget.
+
+**Root cause:** the prime pool was `p > 41`, which excludes
+5,7,11,13,17,19,23,29,37 (and 43 is only just outside). Wong's verified
+witness uses exactly those small primes plus 83 and 211 for the 12 singles.
+Excluding them makes the CRT modulus enormous, so a smaller least solution is
+effectively unreachable. The variant order also started at (0,0) instead of
+the known-good (0,2).
+
+**Fixes in `crt/crt_search.py`:**
+- pool = every prime > 3 (2 and 3 stay reserved for the 4/9 structure);
+- variants start at (0,2), then the rest;
+- prime order ascending (small primes first).
+
+**Re-test:** 1-minute runs with the fixes reach ~190k nodes in the (0,2)
+variant, still 0 witnesses (~3.2k nodes/s — Python big-int bound). A fair
+15-minute re-test is running.
+
+**Reading:** the assignment space is astronomical and the least CRT solution
+is essentially uniform over a huge modulus, so more random/DFS assignment
+search in Python is unlikely to beat Wong. If the 15-minute re-test fails,
+park the DFS and move the CRT track to either (a) a C++ `__int128` search
+(~100x node rate) or (b) a constructive covering-system search (choose N,
+factor N+j, derive the covering squares) — not more Python DFS.
+
 ## 2026-12-03 — Campaign started; segment-size scaling measured
 
 **First real campaign checkpoint (engine 5, min_length 19):** the first run

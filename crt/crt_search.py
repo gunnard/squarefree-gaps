@@ -109,7 +109,11 @@ def search_variant(a4: int, b9: int, best, deadline, rng, stats):
     res, mod = st  # mod = 36 (or 4 if 9-congruent conflict — 4,9 coprime: mod 36)
 
     used_primes = {2, 3}
-    primes_desc = [(p, pp) for (p, pp) in reversed(SMALL_PRIMES) if p > 41]
+    # Wong's verified witness uses 5,7,11,...,43,83,211 for the 12 singles;
+    # excluding 5..41 makes the CRT modulus enormous and a small N
+    # unreachable. Every prime > 3 is coprime to the 4/9 structure, so the
+    # full pool is legal (2 and 3 stay reserved for the structure).
+    prime_pool = [(p, pp) for (p, pp) in SMALL_PRIMES if p > 3]
 
     # DFS over remaining positions, largest position first (residues -j mod p^2
     # are largest first — no strong reason, but deterministic)
@@ -136,7 +140,7 @@ def search_variant(a4: int, b9: int, best, deadline, rng, stats):
             return
 
         j = remaining[idx]
-        for (p, pp) in primes_desc:
+        for (p, pp) in prime_pool:
             if time.monotonic() > deadline:
                 stats["timeout"] = True
                 return
@@ -178,7 +182,11 @@ def main():
     stats = {"nodes": 0, "valid": 0, "timeout": False, "witnesses": []}
     deadline = time.monotonic() + minutes * 60
 
-    variants = [(a4, b9) for a4 in range(4) for b9 in range(9)]
+    # Start from the known-good Wong structure (2^2 covers {0,4,8,12,16},
+    # 3^2 covers {2,11}); the old order spent the whole budget in (0,0)
+    # before ever reaching it.
+    variants = [(0, 2)] + [(a4, b9) for a4 in range(4) for b9 in range(9)
+                           if (a4, b9) != (0, 2)]
     order = 0
     print(f"Searching {len(variants)} structural variants, budget {minutes} min, "
           f"target < {WONG_BOUND}")
