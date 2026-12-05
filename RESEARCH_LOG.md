@@ -1,5 +1,45 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-02 — Milestone 2: Engine v1 built; skip-safety rule discovered
+
+**Engine v1 (C++20) implemented** — Marmet Improvements I + II:
+- `engine/src/sqfgap.hpp`: checked arithmetic (no silent wrap), segmented
+  prime sieve, NP2min computed from the closed form (independent of any
+  hardcoded table), sorted-insertion enumeration, skip logic with the
+  safety rule below, boundary verification by trial division at report time
+- `engine/src/main.cpp`: CLI (selftest / runs / bench / np2min), JSON output
+- `tests/cross_validate.py`: 8-range engine-vs-oracle diff incl. adversarial
+  ranges (mid-run start at 241, boundary-touching, 1e10-scale)
+
+**Selftest**: engine independently reproduces Qgap(1)=4 … Qgap(8)=1092747
+with skip logic active. **Cross-validation**: exact agreement with the
+oracle on all 8 ranges (28 525 runs compared on [2, 100000] alone).
+
+**DISCOVERY — skip-safety rule (the milestone's key correctness finding).**
+The paper's skip (§2.4.4) is unsafe when the enumeration position is
+CONTIGUOUS with an open run. Trace that caught it: Lmin=2, run opens at 8,
+next pop is 9 (contiguous). Skip condition nsqf[k] > nsqf[0]+Lmin fired
+(nsqf[1]=12 > 9+2), jumping the position to 11 and truncating the open run —
+the genuine Qgap(2)=8 vanished from the report. Oracle comparison exposed it.
+
+Resolution: the continuation window [nsqf[0], nsqf[0]+Lmin-1] holds at most
+NP2min[Lmin]-1 candidate squares (nsqf[k] is beyond it), so no >= Lmin run
+can START in the skipped span — but an OPEN run (started earlier) can still
+grow through it. Therefore: **a skip may only fire when the open run is
+definitely closed (nsqf[0] > prev+1, meaning the positions between are
+provably square-free) or no run is open.** Otherwise: pop normally and
+re-evaluate after the next step. Runs are closed (and boundary-verified)
+before any jump. This preserves exact-length reporting everywhere; the
+paper's own worked example (N=40) is in the safe case, which is likely why
+the published results were unaffected.
+
+**One build-time catch**: the sieve's +64 margin (needed so boundary checks
+can trial-divide end+1) includes primes with p^2 > end; these are now
+filtered from the enumeration array instead of being treated as fatal.
+
+**Benchmark**: running (3 scales × skip on/off at Lmin=14). Results to be
+appended when complete; they replace the Phase 0 estimate table.
+
 ## 2026-12-02 — Monitoring integration (Hermes + Discord)
 
 - Discord push channel: **#thevoid** (HiVE Productions gateway, launchd-managed).

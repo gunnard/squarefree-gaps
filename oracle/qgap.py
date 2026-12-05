@@ -75,6 +75,37 @@ def first_gap_at_least(length: int, start: int = 2, stop: int | None = None) -> 
     return None
 
 
+def all_runs(start: int, stop: int) -> list[tuple[int, int]]:
+    """Every non-square-free run intersecting [start, stop] with exact length,
+    using the same semantics as the engine's `runs --min-length 1 --json`:
+    a run (a, len) qualifies when a+len-1 <= stop, a >= start, and both
+    neighbours (a-1, a+len) are square-free (checked even when they lie
+    outside the range)."""
+    runs: list[tuple[int, int]] = []
+    n = max(start, 2)
+    run_start: int | None = None
+    prev = start - 1
+
+    def close(a: int, last: int) -> None:
+        length = last - a + 1
+        if is_square_free(a - 1) and is_square_free(last + 1):
+            runs.append((a, length))
+
+    while n <= stop:
+        if is_square_free(n):
+            if run_start is not None:
+                close(run_start, prev)
+                run_start = None
+        else:
+            if run_start is None:
+                run_start = n
+        prev = n
+        n += 1
+    if run_start is not None:
+        close(run_start, prev)
+    return runs
+
+
 def main() -> None:
     if len(sys.argv) < 2:
         print(__doc__)
