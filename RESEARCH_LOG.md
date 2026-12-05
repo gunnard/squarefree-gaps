@@ -15,8 +15,12 @@ exactly the same 63 gaps as the single-core run, no duplicates.
 (1e14), engine 5, 1e12 segments, state in `results/par_campaign_1e14/`.
 Expected ~2.8 h at ~1.3e9 n/s per worker (8 cores).
 
-**Qgap(15) reproduction:** 10.1% done (8e12 of 7.9e13), ~18 h ETA, 0 gaps so
-far. The parallel campaign and Qgap(15) together use 9 of 12 cores.
+**Qgap(15) reproduction:** the single-core run reached 10.1% (8e12 of 7.9e13)
+after 2:18, 0 gaps; it was stopped at that checkpoint and relaunched with
+**4 parallel workers** over the full range (`results/par_repro15/`), ~4.2 h
+ETA instead of ~16 h remaining. The old state remains at
+`results/repro15_state.json` as a record. Together the 8-worker campaign and
+4-worker Qgap(15) use all 12 cores.
 
 ## 2026-12-03 — Campaign harness tests added
 
