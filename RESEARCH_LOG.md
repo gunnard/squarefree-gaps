@@ -1,5 +1,20 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-04 — 1e14 parallel campaign chunk complete: 0 gaps
+
+- Range: [125,881,000,000,000,001, 125,981,000,000,000,000], **8 workers**,
+  engine 5, 1e12 segments.
+- Runtime **3h37m** (05:54:40 → 09:32:03Z), ~**7.7e9 n/s aggregate**
+  (cores shared with the 4-worker Qgap(15) reproduction; ~0.96e9 per
+  worker). **0 gaps**, no worker failures.
+- Merged gaps: `results/par_campaign_gaps.jsonl` (empty); per-worker states
+  in `results/par_campaign_1e14/` (gitignored).
+- Campaign verified range so far: ~1.11e14 of the (1.2587e17, 1e18]
+  re-verification interval.
+- Launched the next 1e14 chunk
+  [125,981,000,000,000,001, 126,081,000,000,000,000] with 8 workers
+  (`results/par_campaign_2e14/`).
+
 ## 2026-12-04 — 1e13 chunk complete; parallel campaign runner (8 workers)
 
 **Single-worker campaign:** [1.2587e17, 1.25881e17] completed: 111 segments,
