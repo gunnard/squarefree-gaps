@@ -95,6 +95,19 @@ engine invocation rebuilds the prime sieve and the ~sqrt(N)-entry sorted
 queue, which costs ~9 s at 1.25e17 and grows with sqrt(N). A 1e10 segment is
 all setup; 1e11–1e12 amortizes it.
 
+**Multi-core:** split the range across workers. Each worker keeps its own
+resumable state and JSONL; the merge de-duplicates boundary runs.
+
+```bash
+python3 scripts/campaign_parallel.py --start 125881000000000001 \
+    --end 125981000000000000 --workers 8 --min-length 19 \
+    --segment 1000000000000 --engine 5 --state-dir results/par_campaign
+python3 scripts/campaign_parallel.py --status --state-dir results/par_campaign
+```
+
+Use `--workers` ≤ available cores (leave one for the OS). The global range
+is fixed per `--state-dir`; use a new directory for a different range.
+
 Progress checkpoints to `results/campaign_state.json`; qualifying gaps append
 to `results/campaign_gaps.jsonl`. Kill and re-run the same command to resume.
 Re-running with a **larger `--end`** extends the campaign; the other

@@ -112,6 +112,23 @@ class CampaignHarness(unittest.TestCase):
         self.assertIn("next_start", status.stdout)
         self.assertIn("1,001", status.stdout)
 
+    def test_parallel_runner_merges_and_dedupes(self) -> None:
+        state_dir = self.tmp / "par"
+        out = self.tmp / "par_gaps.jsonl"
+        res = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "campaign_parallel.py"),
+             "--start", "2", "--end", "2000", "--workers", "4",
+             "--min-length", "5", "--segment", "500", "--engine", "1",
+             "--binary", str(BIN), "--state-dir", str(state_dir),
+             "--out", str(out)],
+            cwd=ROOT, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        gaps = read_gaps(out)
+        self.assertIn((844, 5), gaps)
+        self.assertIn((1680, 5), gaps)
+        self.assertEqual(len(gaps), len(set(gaps)), "duplicate after merge")
+
 
 if __name__ == "__main__":
     unittest.main()

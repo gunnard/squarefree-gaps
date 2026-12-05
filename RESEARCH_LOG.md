@@ -1,5 +1,23 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-04 — 1e13 chunk complete; parallel campaign runner (8 workers)
+
+**Single-worker campaign:** [1.2587e17, 1.25881e17] completed: 111 segments,
+2:19:21, **1.32e9 n/s**, 0 gaps; checkpoint at 125,881,000,000,000,001.
+
+**Parallel runner (`scripts/campaign_parallel.py`):** splits [start, end]
+into N blocks, runs one `campaign.py` worker per block (each with its own
+resumable state + JSONL), then merges and de-duplicates the gaps. `--status`
+aggregates worker progress. Validated: 4 workers over [2,100000] produced
+exactly the same 63 gaps as the single-core run, no duplicates.
+
+**Launched:** 8 workers over [125,881,000,000,000,001, 125,981,000,000,000,000]
+(1e14), engine 5, 1e12 segments, state in `results/par_campaign_1e14/`.
+Expected ~2.8 h at ~1.3e9 n/s per worker (8 cores).
+
+**Qgap(15) reproduction:** 10.1% done (8e12 of 7.9e13), ~18 h ETA, 0 gaps so
+far. The parallel campaign and Qgap(15) together use 9 of 12 cores.
+
 ## 2026-12-03 — Campaign harness tests added
 
 `tests/test_campaign.py` (5 tests, 0.6 s): full run finds 844/1680; resume
