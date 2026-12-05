@@ -1,8 +1,7 @@
 {
-  "generated_at": "2026-12-04T03:07:54.952221+00:00",
+  "generated_at": "2026-12-04T03:36:08.656461+00:00",
   "engine": "/Users/gunnardengebreth/code/squarefree-gaps/engine/build/sqfgap",
-  "engine_id": 5,
-  "through": 13,
+  "through": 14,
   "status": "PASS",
   "rows": [
     {
@@ -11,7 +10,7 @@
       "found": 4,
       "found_length": 1,
       "scan_end": 15,
-      "seconds": 0.012,
+      "seconds": 0.009,
       "ok": true
     },
     {
@@ -20,7 +19,7 @@
       "found": 8,
       "found_length": 2,
       "scan_end": 20,
-      "seconds": 0.009,
+      "seconds": 0.008,
       "ok": true
     },
     {
@@ -29,7 +28,7 @@
       "found": 48,
       "found_length": 3,
       "scan_end": 61,
-      "seconds": 0.009,
+      "seconds": 0.005,
       "ok": true
     },
     {
@@ -47,7 +46,7 @@
       "found": 844,
       "found_length": 5,
       "scan_end": 859,
-      "seconds": 0.011,
+      "seconds": 0.006,
       "ok": true
     },
     {
@@ -56,7 +55,7 @@
       "found": 22020,
       "found_length": 6,
       "scan_end": 22036,
-      "seconds": 0.009,
+      "seconds": 0.006,
       "ok": true
     },
     {
@@ -65,7 +64,7 @@
       "found": 217070,
       "found_length": 7,
       "scan_end": 217087,
-      "seconds": 0.009,
+      "seconds": 0.007,
       "ok": true
     },
     {
@@ -74,7 +73,7 @@
       "found": 1092747,
       "found_length": 8,
       "scan_end": 1092765,
-      "seconds": 0.01,
+      "seconds": 0.008,
       "ok": true
     },
     {
@@ -82,7 +81,7 @@
       "expected": 8870024,
       "found": 8870024,
       "found_length": 9,
-      "scan_end": 82462576243,
+      "scan_end": 1043460553388,
       "seconds": null,
       "ok": true
     },
@@ -91,7 +90,7 @@
       "expected": 262315467,
       "found": 262315467,
       "found_length": 10,
-      "scan_end": 82462576243,
+      "scan_end": 1043460553388,
       "seconds": null,
       "ok": true
     },
@@ -100,7 +99,7 @@
       "expected": 221167422,
       "found": 221167422,
       "found_length": 11,
-      "scan_end": 82462576243,
+      "scan_end": 1043460553388,
       "seconds": null,
       "ok": true
     },
@@ -109,7 +108,7 @@
       "expected": 47255689915,
       "found": 47255689915,
       "found_length": 12,
-      "scan_end": 82462576243,
+      "scan_end": 1043460553388,
       "seconds": null,
       "ok": true
     },
@@ -118,11 +117,20 @@
       "expected": 82462576220,
       "found": 82462576220,
       "found_length": 13,
-      "scan_end": 82462576243,
+      "scan_end": 1043460553388,
+      "seconds": null,
+      "ok": true
+    },
+    {
+      "L": 14,
+      "expected": 1043460553364,
+      "found": 1043460553364,
+      "found_length": 14,
+      "scan_end": 1043460553388,
       "seconds": null,
       "ok": true
     }
   ],
   "anomalies": [],
-  "total_seconds": 155.551
+  "total_seconds": 2091.158
 }

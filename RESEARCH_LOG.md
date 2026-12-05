@@ -1,5 +1,20 @@
 # Research Log — Square-Free Gaps Revival
 
+## 2026-12-03 — Qgap(14) reproduced
+
+`tests/verify_known_table.py --through 14` → **PASS 14/14 in 2091.2 s**
+(34.9 min; engine 1, one `--min-length 9` scan of [2, 1,043,460,553,388]):
+
+- Qgap(14) = **1,043,460,553,364** (matches OEIS A051681)
+- no run longer than 14 appeared before Qgap(14) — 0 anomalies
+- `results/known_table_verification.json` now carries through=14
+
+The JSON was written before the `engine_id` field was added, so it records
+the binary path but not `engine_id`; the run used engine 1. Qgap(15) =
+79,180,770,078,548 is the next reproduction target: a `--min-length 15`
+scan is ~25 h, so it should run as a checkpointed campaign slice rather than
+a single verifier invocation.
+
 ## 2026-12-03 — CRT DFS: 15-min negative result, root cause found (prime pool)
 
 **Run:** `crt/crt_search.py --minutes 15` (old code) → **2,920,583 nodes,
