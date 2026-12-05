@@ -7,3 +7,4 @@ engine/build/
 results/*.tmp
 .checkpoints/
 venv/
+reference/
